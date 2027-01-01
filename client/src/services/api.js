@@ -1,5 +1,4 @@
 import axios from 'axios';
-import envConfig from '../config/env';
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || '/api',
@@ -25,8 +24,6 @@ api.interceptors.response.use(
             // Only redirect if not already on auth pages
             if (!window.location.pathname.includes('/login') &&
                 !window.location.pathname.includes('/auth') &&
-                !window.location.pathname.includes('/register') &&
-                !window.location.pathname.includes('/forgot-password') &&
                 window.location.pathname !== '/') {
                 window.location.href = '/login';
             }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
-import { useToast } from "./Toast";
+import { useToast } from "./useToast";
 
 export default function ScanResults({ scan, onPRCreated }) {
   const toast = useToast();

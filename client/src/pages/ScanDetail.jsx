@@ -1,12 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import api from "../services/api";
-import { useToast } from "../components/Toast";
+import { useToast } from "../components/useToast";
 import ScanResults from "../components/ScanResults";
 
 export default function ScanDetail() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const toast = useToast();
   const [scan, setScan] = useState(null);
   const [loading, setLoading] = useState(true);

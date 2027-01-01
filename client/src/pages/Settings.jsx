@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '../services/api';
-import { useToast } from '../components/Toast';
+import { useToast } from '../components/useToast';
 
 export default function Settings() {
   const toast = useToast();
@@ -58,7 +58,7 @@ export default function Settings() {
         setReposLoading(false);
       }
     })();
-  }, [tokenValid]);
+  }, [tokenValid, toast]);
 
   const saveToken = async () => {
     if (!token.trim()) return;

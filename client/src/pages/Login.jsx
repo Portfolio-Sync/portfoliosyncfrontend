@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 export default function Login() {
   const { isAuthenticated, loading, login } = useAuth();
@@ -18,7 +18,7 @@ export default function Login() {
     try {
       await login();
       // login() redirects to GitHub, so we won't reach here
-    } catch (err) {
+    } catch {
       setError("Failed to connect to authentication service");
       setIsLoggingIn(false);
     }
