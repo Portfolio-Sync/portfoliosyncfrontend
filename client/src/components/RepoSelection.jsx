@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import api from '../services/api';
-import { useToast } from './Toast';
+import { useToast } from './useToast';
 
 export default function RepoSelection({ scan, onComplete, onCancel }) {
   const toast = useToast();
@@ -8,7 +8,7 @@ export default function RepoSelection({ scan, onComplete, onCancel }) {
   const [expandedRepos, setExpandedRepos] = useState({});
   const [creating, setCreating] = useState(false);
 
-  const qualifiedRepos = scan.processed_repos || [];
+  const qualifiedRepos = useMemo(() => scan.processed_repos || [], [scan.processed_repos]);
   const scanId = scan.id;
 
   // Initialize with all repos selected

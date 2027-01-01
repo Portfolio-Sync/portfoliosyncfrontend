@@ -1,33 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
+
+function getCallbackError(token, errorMessage) {
+    if (errorMessage) return decodeURIComponent(errorMessage);
+    if (!token) return 'No authentication token received';
+    return null;
+}
 
 export default function AuthCallback() {
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
     const { setToken } = useAuth();
-    const [error, setError] = useState(null);
+    const token = searchParams.get('token');
+    const errorMessage = searchParams.get('error');
+    const error = getCallbackError(token, errorMessage);
 
     useEffect(() => {
-        const token = searchParams.get('token');
-        const errorMessage = searchParams.get('error');
+        if (error) return;
 
-        if (errorMessage) {
-            setError(decodeURIComponent(errorMessage));
-            return;
-        }
-
-        if (token) {
-            // Store the JWT token
-            localStorage.setItem('auth_token', token);
-            setToken(token);
-
-            // Redirect to dashboard
-            navigate('/dashboard', { replace: true });
-        } else {
-            setError('No authentication token received');
-        }
-    }, [searchParams, navigate, setToken]);
+        localStorage.setItem('auth_token', token);
+        setToken(token);
+        navigate('/dashboard', { replace: true });
+    }, [error, token, navigate, setToken]);
 
     if (error) {
         return (

@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import api from '../services/api';
-import { useAuth } from '../context/AuthContext';
-import { useToast } from '../components/Toast';
+import { useToast } from '../components/useToast';
 import ScanProgress from '../components/ScanProgress';
 import ScanResults from '../components/ScanResults';
 import ActivityLog from '../components/ActivityLog';
@@ -16,7 +15,6 @@ export default function Dashboard() {
   const [scansLoading, setScansLoading] = useState(true);
   const [scanning, setScanning] = useState(false);
   const [scanType, setScanType] = useState(null); // 'quick' or 'full'
-  const [currentScanId, setCurrentScanId] = useState(null);
   const [scanStatus, setScanStatus] = useState(null); // 'pending', 'processing', 'completed', 'failed'
   const [confirmPopup, setConfirmPopup] = useState(null); // For full scan confirmation
   const pollingIntervalRef = useRef(null);
@@ -25,10 +23,6 @@ export default function Dashboard() {
   const [prStats, setPrStats] = useState({
     totalPRs: 0,
     totalScansWithPRs: 0,
-    loading: true
-  });
-  const [portfolioStats, setPortfolioStats] = useState({
-    totalRepos: 0,
     loading: true
   });
   const [recentActivity, setRecentActivity] = useState([]);
@@ -76,29 +70,6 @@ export default function Dashboard() {
       setPrStats({
         totalPRs,
         totalScansWithPRs: scans.filter(s => s.pr_urls && s.pr_urls.length > 0).length,
-        loading: false
-      });
-    }
-  }, [scans]);
-  
-  // NEW: Fetch portfolio repository statistics
-  const fetchPortfolioStats = useCallback(async () => {
-    try {
-      const { data } = await api.get('/user/portfolio-repos');
-      setPortfolioStats({
-        totalRepos: data.total_repos || 0,
-        loading: false
-      });
-    } catch (error) {
-      console.error('Error fetching portfolio stats:', error);
-      // Fall back to calculating from scan data
-      const reposAddedSet = new Set();
-      scans.forEach(scan => {
-        const reposAdded = scan.repos_added_to_pr || [];
-        reposAdded.forEach(repo => reposAddedSet.add(repo));
-      });
-      setPortfolioStats({
-        totalRepos: reposAddedSet.size,
         loading: false
       });
     }
@@ -216,9 +187,8 @@ export default function Dashboard() {
   useEffect(() => {
     if (scans.length > 0 && !scansLoading) {
       fetchPRStats();
-      fetchPortfolioStats();
     }
-  }, [scans, scansLoading, fetchPRStats, fetchPortfolioStats]);
+  }, [scans, scansLoading, fetchPRStats]);
   
   // NEW: Fetch activity feed on mount
   useEffect(() => {
@@ -259,7 +229,6 @@ export default function Dashboard() {
         setScanning(false);
         setScanType(null);
         setScanStatus('awaiting_selection');
-        setCurrentScanId(data.scanId);
         
         // Build scan result object for selection UI
         const selectionScanData = {
@@ -290,7 +259,6 @@ export default function Dashboard() {
         toast('🚀 Full AI scan triggered! This may take 2-5 minutes...', 'success');
         
         if (scanId) {
-          setCurrentScanId(scanId);
           // Start polling for status
           startPolling(scanId);
         } else {
@@ -308,7 +276,6 @@ export default function Dashboard() {
           throw new Error('No scan ID returned from server');
         }
         
-        setCurrentScanId(scanId);
         toast('Scan initiated. Polling for results...', 'info');
         
         // Start polling for status
@@ -331,11 +298,15 @@ export default function Dashboard() {
     }
   };
 
+  const cancelConfirmation = useCallback(() => {
+    setConfirmPopup(null);
+    toast('Scan cancelled.', 'info');
+  }, [toast]);
+
   // Handle confirmation popup response
   const handleConfirmation = async (optionId) => {
     if (optionId === 'cancel') {
-      setConfirmPopup(null);
-      toast('Scan cancelled.', 'info');
+      cancelConfirmation();
       return;
     }
 
@@ -351,14 +322,12 @@ export default function Dashboard() {
     // Clear the selection UI
     setLatestResult(null);
     setScanStatus(null);
-    setCurrentScanId(null);
     
     // Refresh scans to show updated status
     await fetchScans();
     
     // NEW: Refresh tracking data after PR creation
     await fetchPRStats();
-    await fetchPortfolioStats();
     await fetchActivity();
     
     // If there's a PR URL, show it
@@ -372,7 +341,6 @@ export default function Dashboard() {
     // Clear the selection UI
     setLatestResult(null);
     setScanStatus(null);
-    setCurrentScanId(null);
     toast('Selection cancelled. You can run another scan anytime.', 'info');
   };
 
@@ -380,12 +348,12 @@ export default function Dashboard() {
   useEffect(() => {
     const handleEsc = (e) => {
       if (e.key === 'Escape' && confirmPopup) {
-        handleConfirmation('cancel');
+        cancelConfirmation();
       }
     };
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
-  }, [confirmPopup]);
+  }, [confirmPopup, cancelConfirmation]);
 
   // Calculate dynamic stats from scans data
   const stats = {

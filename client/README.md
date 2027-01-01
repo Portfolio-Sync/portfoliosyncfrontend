@@ -81,8 +81,6 @@ client/
 │   │   │   ├── Badge.jsx   # Status badges
 │   │   │   ├── Button.jsx  # Retro arcade buttons
 │   │   │   ├── Card.jsx    # Chunky bordered cards
-│   │   │   ├── Checkbox.jsx # Retro checkboxes
-│   │   │   ├── Divider.jsx # Section dividers
 │   │   │   ├── Input.jsx   # Terminal-style inputs
 │   │   │   ├── Select.jsx  # Retro dropdowns
 │   │   │   ├── Skeleton.jsx # Loading states
@@ -93,26 +91,23 @@ client/
 │   │   ├── RepoSelection.jsx
 │   │   ├── ScanProgress.jsx
 │   │   ├── ScanResults.jsx
-│   │   ├── SocialButton.jsx
-│   │   └── Toast.jsx       # Notification system
+│   │   ├── Toast.jsx       # Notification system
+│   │   └── useToast.js     # Toast context & hook
 │   ├── pages/
 │   │   ├── ActivityLog.jsx  # Full activity feed
 │   │   ├── AuthCallback.jsx # GitHub OAuth callback
 │   │   ├── AuthError.jsx    # OAuth error page
-│   │   ├── BrandPreview.jsx # Design system showcase
 │   │   ├── Dashboard.jsx    # Main dashboard
 │   │   ├── Documentation.jsx # Product documentation
-│   │   ├── ForgotPassword.jsx
 │   │   ├── Landing.jsx      # Public landing page
 │   │   ├── LearnMore.jsx    # Product explainer
 │   │   ├── Login.jsx
-│   │   ├── Register.jsx
+│   │   ├── NotFound.jsx     # Public 404 page
 │   │   ├── ScanDetail.jsx   # Scan details view
 │   │   └── Settings.jsx     # App settings
-│   ├── config/
-│   │   └── env.js          # Centralized env configuration
 │   ├── context/
-│   │   └── AuthContext.jsx # Auth state provider
+│   │   ├── AuthContext.jsx # Auth state provider
+│   │   └── useAuth.js      # Auth context & hook
 │   ├── services/
 │   │   └── api.js          # Axios API configuration
 │   ├── App.jsx             # Root component with routing
@@ -270,13 +265,14 @@ The design system uses CSS custom properties defined in `src/index.css`:
 | `/` | Landing | Public | Marketing landing page with waitlist signup |
 | `/learn-more` | Learn More | Public | Product explainer |
 | `/docs` | Documentation | Public | Product documentation |
-| `/login` | Login | Public | Email + GitHub OAuth sign-in |
+| `/login` | Login | Public | GitHub OAuth sign-in |
 | `/auth/callback` | Auth Callback | Public | GitHub OAuth callback handler |
 | `/auth/error` | Auth Error | Public | OAuth error page |
 | `/dashboard` | Dashboard | Protected | Main dashboard with scan controls and activity log |
 | `/settings` | Settings | Protected | Portfolio repo, sync preferences |
 | `/scan/:id` | Scan Detail | Protected | Detailed view of a specific scan |
 | `/activity` | Activity Log | Protected | Full activity feed |
+| `*` | Not Found | Public | 404 page |
 
 ---
 
@@ -296,7 +292,7 @@ VITE_GITHUB_CLIENT_ID=   # GitHub OAuth App Client ID
 VITE_AUTH_CALLBACK_URL=  # OAuth callback (default http://localhost:5173/auth/callback)
 ```
 
-All environment access is centralized in `src/config/env.js`.
+Only `VITE_API_URL` is currently used, in `src/services/api.js`. The backend supplies the GitHub OAuth URL.
 
 ### API Configuration
 
@@ -318,7 +314,7 @@ The API client lives in `src/services/api.js` — an Axios instance that attache
 
 ## 📚 Documentation
 
-- The design system (colors, tokens, utility classes) is documented in this README and showcased in `src/pages/BrandPreview.jsx`
+- The design system (colors, tokens, utility classes) is documented in this README
 - Product documentation lives in-app at `/docs` (`src/pages/Documentation.jsx`)
 
 ---
@@ -328,13 +324,12 @@ The API client lives in `src/services/api.js` — an Axios instance that attache
 ### Shipped
 
 - [x] Landing page with waitlist signup
-- [x] Authentication flow (Login + GitHub OAuth)
+- [x] Authentication flow (GitHub OAuth)
 - [x] Repository scanning, repo selection & automated PR creation
 - [x] Activity log & PR statistics
 
 ### Upcoming Features
 
-- [ ] Register & Forgot Password flows (pages built, not yet routed)
 - [ ] Real-time sync notifications
 - [ ] Dark/light theme toggle (synthwave vs cyberpunk)
 
